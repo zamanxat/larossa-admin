@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>LA ROSSA - Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/ionicons@4.5.10-0/dist/ionicons.js"></script>
+  <link rel="shortcut icon" href="logo.JPG" type="image/x-icon">
+  <style>
+    body {
+      background: #f9fafb;
+    }
+  </style>
+
+
+<!-- калькулятор -->
+ <style>
+    :root{--accent1:#6C63FF;--accent2:#00C2FF;--muted:#64748b}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#fff;color:#0b1220;padding:18px}
+    .wrap{max-width:980px;margin:18px auto;display:grid;gap:18px}
+    .card{background:#fff;border-radius:12px;padding:14px;border:1px solid rgba(9,10,20,0.04);box-shadow:0 6px 20px rgba(12,18,30,0.03)}
+    header{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{margin:0;font-size:18px}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    /* compact grid */
+    .grid{display:grid;grid-template-columns:1fr 330px;gap:14px}
+    @media(max-width:920px){.grid{grid-template-columns:1fr}}
+
+    .controls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    input[type=number], input[type=password]{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(11,18,32,0.06);font-size:14px}
+    .row{display:flex;gap:8px}
+    .btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+    .ghost{background:transparent;border:1px solid rgba(11,18,32,0.06);padding:8px;border-radius:8px}
+
+    .results{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .big{font-size:18px;font-weight:700}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* charts */
+    .charts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    @media(max-width:680px){.charts{grid-template-columns:1fr}}
+    canvas{width:100%!important;height:200px!important}
+
+    /* password overlay */
+    .overlay{position:fixed;inset:0;background:linear-gradient(180deg,rgba(8,10,20,0.06),rgba(255,255,255,0.85));display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);z-index:120}
+    .pwbox{width:360px;max-width:94%;}
+    .hint{font-size:13px;color:var(--muted);margin-top:8px}
+
+    footer{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+
+
+
+
+
+
+
+
+    
+  </style>
+</head>
+<body class="min-h-screen flex">
+
+  <!-- Сайдбар -->
+  <aside class="flex flex-col justify-between w-20 bg-white border-r border-gray-200 sticky top-0 h-screen">
+    <div>
+      <!-- Лого -->
+      <div class="flex items-center justify-center h-20">
+        <img src="logo.JPG" alt="logo" class="h-10 w-10 rounded-lg shadow">
+      </div>
+
+      <!-- Меню -->
+      <nav class="flex flex-col items-center space-y-6 mt-6">
+        <!-- Настройки -->
+        <button onclick="showPage('settingsPage')" class="text-gray-500 hover:text-blue-600 transition">
+            <abbr title="Настройки">
+                <ion-icon name="cog" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"></ion-icon>
+            </abbr>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2"/>
+          </svg>
+        </button>
+        <!-- Группы -->
+        <button onclick="showPage('groupsPage')" class="text-gray-500 hover:text-blue-600 transition">
+            <abbr title="Группы">
+                <ion-icon name="people" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"></ion-icon>
+            </abbr>
+          
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"/>
+          </svg>
+        </button>
+        <!-- Заказы -->
+        <button onclick="showPage('ordersPage')" class="text-gray-500 hover:text-blue-600 transition">
+            <abbr title="Заказы">
+                <ion-icon name="pricetags" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"></ion-icon>
+            </abbr>
+
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2h6v2m-7-6h8M5 4h14v16H5z"/>
+          </svg>
+        </button>
+        <!-- Калькулятор -->
+        <button onclick="showPage('calculatorPage')" class="text-gray-500 hover:text-blue-600 transition">
+            <abbr title="Калькулятор">
+                <ion-icon name="calculator" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"></ion-icon>
+            </abbr>
+          
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11h14M12 5v14"/>
+          </svg>
+        </button>
+        <!-- Аккаунт -->
+        <button onclick="showPage('accountPage')" class="text-gray-500 hover:text-blue-600 transition">
+            <abbr title="Аккаунт">
+                <ion-icon name="contact" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"></ion-icon>
+            </abbr>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4a4 4 0 110 8 4 4 0 010-8zm0 14a8 8 0 01-8-8h16a8 8 0 01-8 8z"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Шығу -->
+    <div class="flex justify-center mb-6">
+      <abbr title="Шығу">
+          <a href="/">
+              <button class="text-gray-500 hover:text-red-600 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+              </button>
+          </a>
+      </abbr>
+    </div>
+  </aside>
+
+  <!-- Контент -->
+  <main class="flex-1 p-6 space-y-8">
+
+     <!-- Настройки -->
+    <section id="settingsPage" class="hidden">
+      <div class="a" style="width: 100%; height: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px;">
+        <div class="text-center">
+          <div
+            class="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-yellow-500 mx-auto"
+          ></div>
+          <h2 class="text-zinc-900 dark:text-black mt-4">Loading...</h2>
+          <p class="text-zinc-600 dark:text-zinc-400">
+            Настройки туралы <br>ақпарат жүктелуде
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Группы -->
+    <section id="groupsPage" class="hidden">
+      <div class="a" style="width: 100%; height: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px;">
+        <div class="text-center">
+          <div
+            class="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-yellow-500 mx-auto"
+          ></div>
+          <h2 class="text-zinc-900 dark:text-black mt-4">Loading...</h2>
+          <p class="text-zinc-600 dark:text-zinc-400">
+            Команда группасы туралы <br>ақпарат жүктелуде
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Заказы -->
+    <section id="ordersPage" class="hidden space-y-6" style="height: 1000px;">
+      <h2 class="text-4xl font-bold text-center text-gray-800">🧾 Заказы</h2>
+      <div class="bg-white rounded-2xl shadow-xl p-4" >
+        <iframe class="w-full h-[500px] md:h-[600px] rounded-xl border border-gray-200" style="height: 1000px;"
+          src="https://docs.google.com/spreadsheets/d/13bPM_inFofWvX0b2xyXkfLhNUJ-ubwMTy_xui6X1R38/edit?usp=sharing">
+        </iframe>
+      </div>
+      
+    </section>
+
+    <!-- Калькулятор -->
+    <section id="calculatorPage" class="">
+      <div class="wrap">
+    <header class="card">
+      <div class="logo">LR</div>
+      <div>
+        <h1>Калькулятор — LA ROSSA</h1>
+        <p class="lead">La Rossa – әр күн жаңа жеңіс, әр қадам алға жетелейді</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- main -->
+      <main class="card" id="mainCard">
+        <div id="intro">
+          <p class="muted">Калькулятор бөліміне өту үшін пароль енгізіңіз. Пароль енгізгеннен кейін ғана есептеу формасы ашылады.</p>
+        </div>
+
+        <form id="calcForm" class="hidden" onsubmit="event.preventDefault(); calculate();">
+          <div style="margin-top:8px" class="controls">
+            <div>
+              <label>Черный часы (a)</label>
+              <input type="number" id="a" min="0" value="0" />
+            </div>
+            <div>
+              <label>Casio (b)</label>
+              <input type="number" id="b" min="0" value="0" />
+            </div>
+            <div>
+              <label>Ролекс (c)</label>
+              <input type="number" id="c" min="0" value="0" />
+            </div>
+            <div>
+              <label>Массажер (d)</label>
+              <input type="number" id="d" min="0" value="0" />
+            </div>
+            <div>
+              <label>Дайсон (e)</label>
+              <input type="number" id="e" min="0" value="0" />
+            </div>
+          </div>
+
+          <div style="margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <div>
+              <label>20ml (f)</label>
+              <input type="number" id="f" min="0" value="0" />
+            </div>
+            <div>
+              <label>30ml (j)</label>
+              <input type="number" id="j" min="0" value="0" />
+            </div>
+            <div>
+              <label>50ml (g)</label>
+              <input type="number" id="g" min="0" value="0" />
+            </div>
+            <div>
+              <label>100ml (h)</label>
+              <input type="number" id="h" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <button class="btn" type="submit">Есептеу</button>
+            <button type="button" class="ghost" onclick="resetForm()">Тазалау</button>
+          </div>
+
+          <div class="results" id="results">
+            <div>
+              <div class="muted">Жалпы</div>
+              <div id="total" class="big">0 〒</div>
+            </div>
+            <div>
+              <div class="muted">Kirke / Jo Malone / Parfum water</div>
+              <div id="shortSummary" class="big">0 ml / 0 ml / 0 ml</div>
+            </div>
+          </div>
+
+          <div class="charts">
+            <div class="card" style="padding:8px">
+              <canvas id="totalChart"></canvas>
+            </div>
+            <div class="card" style="padding:8px">
+              <canvas id="mlChart"></canvas>
+            </div>
+          </div>
+        </form>
+      </main>
+
+      <!-- right column help compact -->
+      <aside class="card">
+        <h4 style="margin:0 0 8px 0">Нұсқаулық</h4>
+        <ol style="padding-left:18px;margin:0 0 10px 0;color:var(--muted);font-size:13px">
+          <li></li>
+          <li>Сандарды енгізіп «Есептеу» басыңыз.</li>
+          <li>Диаграмма автоматты түрде есептеп шығарады.</li>
+        </ol>
+        <div class="muted">Пароль: <strong>********</strong></div>
+      </aside>
+    </div>
+
+    <footer class="muted">© 2025 — La Rossa все права защищены</footer>
+  </div>
+
+  <!-- password overlay -->
+  <div id="pwOverlay" class="overlay">
+    <div class="card pwbox">
+      <h3 style="margin:0">Құпиясөз қажет !</h3>
+      <p class="hint">Админ бөліміне кіру үшін парольді енгізіңіз.</p>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <input id="pwInput" type="password" placeholder="Пароль" />
+        <button class="btn" onclick="tryPassword()">Кіру</button>
+      </div>
+      <p class="hint" style="text-decoration: underline;">Құпиясөзді жаңарту мүмкін емес</p>
+    </div>
+  </div>
+    </section>
+
+    <!-- Аккаунт -->
+    <section id="accountPage" class="hidden">
+      
+<div class="a" style="width: 100%; height: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; ">
+      <div class="relative flex w-64 animate-pulse gap-2 p-4">
+  <div class="h-12 w-12 rounded-full bg-slate-400"></div>
+  <div class="flex-1">
+    <div class="mb-1 h-5 w-3/5 rounded-lg bg-slate-400 text-lg"></div>
+    <div class="h-5 w-[90%] rounded-lg bg-slate-400 text-sm"></div>
+  </div>
+  <div class="absolute bottom-5 right-0 h-4 w-4 rounded-full bg-slate-400"></div>
+</div>
+
+
+<br><br>
+
+
+
+
+  <div class="text-center">
+  <div
+    class="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-yellow-500 mx-auto"
+  ></div>
+  <h2 class="text-zinc-900 dark:text-white mt-4">Loading...</h2>
+  <p class="text-zinc-600 dark:text-zinc-400">
+    Cіздің аккаунтыңыз туралы <br>ақпарат жүктелуде
+  </p>
+</div>
+
+</div>
+
+    </section>
+
+  </main>
+
+  <script>
+    function showPage(pageId) {
+      document.querySelectorAll('main section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(pageId).classList.remove('hidden');
+      if (pageId === 'ordersPage') animateOrdersPage();
+    }
+
+    function animateOrdersPage() {
+      gsap.from("#ordersPage iframe", {opacity: 0, y: 40, duration: 1, ease: "power3.out"});
+      gsap.from("#ordersPage canvas", {opacity: 0, y: 40, duration: 1.2, ease: "power3.out", delay: 0.3});
+    }
+
+    const ctxOrders = document.getElementById('ordersChart');
+    new Chart(ctxOrders, {
+      type: 'bar',
+      data: {
+        labels: ['Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр'],
+        datasets: [{
+          label: 'Заказ саны',
+          data: [5, 9, 7, 14, 10],
+          borderWidth: 1,
+          backgroundColor: 'rgba(59, 130, 246, 0.7)',
+          borderColor: 'rgba(59, 130, 246, 1)',
+          borderRadius: 12
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: {duration: 1200, easing: 'easeOutElastic'},
+        scales: {y: {beginAtZero: true}}
+      }
+    });
+  </script>
+
+
+
+
+
+<!-- калькулятор -->
+ <script>
+    // пароль (анықталды клиент жақта, қажет болса серверде сақтау керек)
+    const CALC_PASS = 'nurs2005';
+
+    // constants
+    const base = {cs:1500, ks:1900, ps:1900, ms:2000, ds:4200};
+    const jm=107, kr=114, pv=5;
+    const jrBase=362, otBase=1322, elBase=1110, jzBase=2556;
+
+    function tryPassword(){
+      const v = document.getElementById('pwInput').value.trim();
+      if(v === CALC_PASS){
+        document.getElementById('pwOverlay').style.display='none';
+        document.getElementById('calcForm').classList.remove('hidden');
+        document.getElementById('intro').style.display='none';
+        // initial calc
+        calculate();
+      } else {
+        alert('Қате пароль — қайта енгізіңіз.');
+      }
+    }
+
+    function resetForm(){
+      ['a','b','c','d','e','f','j','g','h'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='0'});
+      calculate();
+    }
+
+    function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+
+    // charts
+    const tctx = document.getElementById('totalChart').getContext('2d');
+    const mctx = document.getElementById('mlChart').getContext('2d');
+
+    const totalChart = new Chart(tctx, {
+      type:'doughnut', data:{labels:['a(cs)','b(ks)','c(ps)','d(ms)','e(ds)','Хош иістер'],datasets:[{data:[0,0,0,0,0,0],backgroundColor:['#6C63FF','#00C2FF','#FF7A90','#A78BFA','#7DD3FC','#FFD166']}]}, options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
+    });
+
+    const mlChart = new Chart(mctx, {type:'bar',data:{labels:['Kirke','Jo Malone','Parfum water'],datasets:[{label:'ml',data:[0,0,0]}]}, options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+
+    function calculate(){
+      const a = parseInt(document.getElementById('a').value) || 0;
+      const b = parseInt(document.getElementById('b').value) || 0;
+      const c = parseInt(document.getElementById('c').value) || 0;
+      const d = parseInt(document.getElementById('d').value) || 0;
+      const e = parseInt(document.getElementById('e').value) || 0;
+      const f = parseInt(document.getElementById('f').value) || 0;
+      const j = parseInt(document.getElementById('j').value) || 0;
+      const g = parseInt(document.getElementById('g').value) || 0;
+      const h = parseInt(document.getElementById('h').value) || 0;
+
+      // money
+      const csTotal = base.cs * a;
+      const ksTotal = base.ks * b;
+      const psTotal = base.ps * c;
+      const msTotal = base.ms * d;
+      const dsTotal = base.ds * e;
+
+      // fragrances: mirror python logic (with counters)
+      const jr = jrBase * f;
+      const jrjm = (4 * f) * jm;
+      const jrjma = 4 * f;
+      const jrkr = (4 * f) * kr;
+      const jrkra = 4 * f;
+      const jrpv = (12 * f) * pv;
+      const jrpva = 12 * f;
+      const jrob = jr + jrjm + jrkr + jrpv;
+
+      const ot = otBase * j;
+      const otjm = (5 * j) * jm;
+      const otjma = 5 * j;
+      const otkr = (5 * j) * kr;
+      const otkra = 5 * j;
+      const otpv = (20 * j) * pv;
+      const otpva = 20 * j;
+      const otob = ot + otjm + otkr + otpv;
+
+      const el = elBase * g;
+      const eljm = (10 * g) * jm;
+      const eljma = 10 * g;
+      const elkr = (10 * g) * kr;
+      const elkra = 10 * g;
+      const elpv = (30 * g) * pv;
+      const elpva = 30 * g;
+      const elob = el + eljm + elkr + elpv;
+
+      const jz = jzBase * h;
+      const jzjm = (20 * h) * jm;
+      const jzjma = 20 * h;
+      const jzkr = (20 * h) * kr;
+      const jzkra = 20 * h;
+      const jzpv = (60 * h) * pv;
+      const jzpva = 60 * h;
+      const jzob = jz + jzjm + jzkr + jzpv;
+
+      const total = csTotal + ksTotal + psTotal + msTotal + dsTotal + jrob + otob + elob + jzob;
+
+      const kirke = jrkra + otkra + elkra + jzkra; // from *_kra values
+      const jmalone = jrjma + otjma + eljma + jzjma; // from *_jma values
+      const parf = jrpva + otpva + elpva + jzpva; // from *_pva values
+
+      // update UI
+      document.getElementById('total').innerText = fmt(total) + ' 〒';
+      document.getElementById('shortSummary').innerText = fmt(kirke) + ' ml / ' + fmt(jmalone) + ' ml / ' + fmt(parf) + ' ml';
+
+      totalChart.data.datasets[0].data = [csTotal, ksTotal, psTotal, msTotal, dsTotal, jrob + otob + elob + jzob];
+      totalChart.update();
+
+      mlChart.data.datasets[0].data = [kirke, jmalone, parf];
+      mlChart.update();
+
+      // small visual cue
+      document.getElementById('results').classList.add('pulse');
+      setTimeout(()=>document.getElementById('results').classList.remove('pulse'),300);
+    }
+
+    // allow pressing Enter on password
+    document.getElementById('pwInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') tryPassword(); });
+  </script>
+</body>
+</html>
