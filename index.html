@@ -7,13 +7,12 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/ionicons@4.5.10-0/dist/ionicons.js"></script>
-  <link rel="shortcut icon" href="logo.JPG" type="image/x-icon">
+  <link rel="shortcut icon" href="logo.JPG" type="JPG">
   <style>
     body {
       background: #f9fafb;
     }
   </style>
-
 
 <!-- калькулятор -->
  <style>
@@ -33,7 +32,7 @@
 
     .controls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
     label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
-    input[type=number], input[type=password]{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(11,18,32,0.06);font-size:14px}
+    input[type=number], input[type=password], input[type=text]{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(11,18,32,0.06);font-size:14px}
     .row{display:flex;gap:8px}
     .btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600}
     .ghost{background:transparent;border:1px solid rgba(11,18,32,0.06);padding:8px;border-radius:8px}
@@ -47,24 +46,53 @@
     @media(max-width:680px){.charts{grid-template-columns:1fr}}
     canvas{width:100%!important;height:200px!important}
 
-    /* password overlay */
+    /* password overlay (calculator) */
     .overlay{position:fixed;inset:0;background:linear-gradient(180deg,rgba(8,10,20,0.06),rgba(255,255,255,0.85));display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);z-index:120}
     .pwbox{width:360px;max-width:94%;}
     .hint{font-size:13px;color:var(--muted);margin-top:8px}
 
     footer{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
 
-
-
-
-
-
-
-
-    
+    /* login overlay styles (custom) */
+    #loginOverlay { position: fixed; inset: 0; background: linear-gradient(180deg,#ffffff,#f3f4f6); display:flex; align-items:center; justify-content:center; z-index:9999; }
+    .login-card { width: 420px; max-width:94%; border-radius:16px; padding:28px; box-shadow:0 10px 30px rgba(2,6,23,0.12); background:linear-gradient(180deg,#ffffff,#f8fafc); border:1px solid rgba(11,18,32,0.04) }
+    .login-header { display:flex; gap:12px; align-items:center; margin-bottom:12px }
+    .login-logo { width:56px; height:56px; border-radius:12px; background:linear-gradient(135deg,var(--accent1),var(--accent2)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700 }
+    .field { margin-bottom:12px }
+    .login-btn { width:100%; padding:10px; border-radius:10px; font-weight:700; }
   </style>
 </head>
 <body class="min-h-screen flex">
+
+  <!-- LOGIN OVERLAY (full screen) -->
+  <div id="loginOverlay" aria-hidden="false">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">LR</div>
+        <div>
+          <h2 class="text-lg font-bold">LA ROSSA — Admin Access</h2>
+          <p class="text-sm text-gray-500">Войдите в свою учетную запись менеджера</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="field">
+          <label class="text-sm text-gray-600">Логин</label>
+          <input id="loginInput" type="text" placeholder="Введите логин" class="mt-1 px-3 py-2 border rounded-md w-full" />
+        </div>
+        <div class="field">
+          <label class="text-sm text-gray-600">Пароль</label>
+          <input id="passwordInput" type="password" placeholder="Введите пароль" class="mt-1 px-3 py-2 border rounded-md w-full" />
+        </div>
+
+        <div class="mt-4">
+          <button id="loginBtn" class="login-btn btn">Войти</button>
+        </div>
+
+        <p id="loginHint" class="text-xs text-gray-400 mt-3">Если пароль неверный — страница перезагрузится.</p>
+      </div>
+    </div>
+  </div>
 
   <!-- Сайдбар -->
   <aside class="flex flex-col justify-between w-20 bg-white border-r border-gray-200 sticky top-0 h-screen">
@@ -79,45 +107,32 @@
         <!-- Настройки -->
         <button onclick="showPage('settingsPage')" class="text-gray-500 hover:text-blue-600 transition">
             <abbr title="Настройки">
-                <ion-icon name="cog" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"></ion-icon>
+                <ion-icon name="cog" class="h-6 w-6" fill="none"></ion-icon>
             </abbr>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2"/>
-          </svg>
         </button>
         <!-- Группы -->
         <button onclick="showPage('groupsPage')" class="text-gray-500 hover:text-blue-600 transition">
             <abbr title="Группы">
-                <ion-icon name="people" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"></ion-icon>
+                <ion-icon name="people" class="h-6 w-6" fill="none"></ion-icon>
             </abbr>
-          
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"/>
-          </svg>
         </button>
         <!-- Заказы -->
         <button onclick="showPage('ordersPage')" class="text-gray-500 hover:text-blue-600 transition">
             <abbr title="Заказы">
-                <ion-icon name="pricetags" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"></ion-icon>
+                <ion-icon name="pricetags" class="h-6 w-6" fill="none"></ion-icon>
             </abbr>
-
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2h6v2m-7-6h8M5 4h14v16H5z"/>
-          </svg>
         </button>
         <!-- Калькулятор -->
         <button onclick="showPage('calculatorPage')" class="text-gray-500 hover:text-blue-600 transition">
             <abbr title="Калькулятор">
-                <ion-icon name="calculator" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"></ion-icon>
+                <ion-icon name="calculator" class="h-6 w-6" fill="none"></ion-icon>
             </abbr>
-          
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11h14M12 5v14"/>
-          </svg>
         </button>
         <!-- Аккаунт -->
         <button onclick="showPage('accountPage')" class="text-gray-500 hover:text-blue-600 transition">
             <abbr title="Аккаунт">
-                <ion-icon name="contact" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"></ion-icon>
+                <ion-icon name="contact" class="h-6 w-6" fill="none"></ion-icon>
             </abbr>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4a4 4 0 110 8 4 4 0 010-8zm0 14a8 8 0 01-8-8h16a8 8 0 01-8 8z"/>
-          </svg>
         </button>
       </nav>
     </div>
@@ -177,7 +192,7 @@
           src="https://docs.google.com/spreadsheets/d/13bPM_inFofWvX0b2xyXkfLhNUJ-ubwMTy_xui6X1R38/edit?usp=sharing">
         </iframe>
       </div>
-      
+
     </section>
 
     <!-- Калькулятор -->
@@ -198,7 +213,7 @@
           <p class="muted">Калькулятор бөліміне өту үшін пароль енгізіңіз. Пароль енгізгеннен кейін ғана есептеу формасы ашылады.</p>
         </div>
 
-        <form id="calcForm" class="hidden" onsubmit="event.preventDefault(); calculate();">
+        <form id="calcForm" class="" onsubmit="event.preventDefault(); calculate();">
           <div style="margin-top:8px" class="controls">
             <div>
               <label>Черный часы (a)</label>
@@ -283,8 +298,8 @@
     <footer class="muted">© 2025 — La Rossa все права защищены</footer>
   </div>
 
-  <!-- password overlay -->
-  <div id="pwOverlay" class="overlay">
+  <!-- password overlay (original calculator modal) -->
+  <div id="pwOverlay" class="overlay" style="display:none;">
     <div class="card pwbox">
       <h3 style="margin:0">Құпиясөз қажет !</h3>
       <p class="hint">Админ бөліміне кіру үшін парольді енгізіңіз.</p>
@@ -295,44 +310,27 @@
       <p class="hint" style="text-decoration: underline;">Құпиясөзді жаңарту мүмкін емес</p>
     </div>
   </div>
+
     </section>
 
     <!-- Аккаунт -->
     <section id="accountPage" class="hidden">
-      
-<div class="a" style="width: 100%; height: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; ">
-      <div class="relative flex w-64 animate-pulse gap-2 p-4">
-  <div class="h-12 w-12 rounded-full bg-slate-400"></div>
-  <div class="flex-1">
-    <div class="mb-1 h-5 w-3/5 rounded-lg bg-slate-400 text-lg"></div>
-    <div class="h-5 w-[90%] rounded-lg bg-slate-400 text-sm"></div>
-  </div>
-  <div class="absolute bottom-5 right-0 h-4 w-4 rounded-full bg-slate-400"></div>
-</div>
-
-
-<br><br>
-
-
-
-
-  <div class="text-center">
-  <div
-    class="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-yellow-500 mx-auto"
-  ></div>
-  <h2 class="text-zinc-900 dark:text-white mt-4">Loading...</h2>
-  <p class="text-zinc-600 dark:text-zinc-400">
-    Cіздің аккаунтыңыз туралы <br>ақпарат жүктелуде
-  </p>
-</div>
-
-</div>
-
+      <div class="a" style="width: 100%; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height: 320px;">
+        <div id="accountCard" class="card w-full max-w-md text-center">
+          <!-- Filled dynamically after login -->
+          <div id="accountContent" class="py-6">
+            <div class="h-12 w-12 rounded-full bg-slate-200 mx-auto mb-4"></div>
+            <h3 id="accountName" class="text-xl font-semibold">Загрузка...</h3>
+            <p id="accountEmail" class="text-sm text-gray-500 mt-1">Информация о менеджере</p>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
 
   <script>
+    // ------- Utility: show page -------
     function showPage(pageId) {
       document.querySelectorAll('main section').forEach(el => el.classList.add('hidden'));
       document.getElementById(pageId).classList.remove('hidden');
@@ -344,43 +342,107 @@
       gsap.from("#ordersPage canvas", {opacity: 0, y: 40, duration: 1.2, ease: "power3.out", delay: 0.3});
     }
 
-    const ctxOrders = document.getElementById('ordersChart');
-    new Chart(ctxOrders, {
-      type: 'bar',
-      data: {
-        labels: ['Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр'],
-        datasets: [{
-          label: 'Заказ саны',
-          data: [5, 9, 7, 14, 10],
-          borderWidth: 1,
-          backgroundColor: 'rgba(59, 130, 246, 0.7)',
-          borderColor: 'rgba(59, 130, 246, 1)',
-          borderRadius: 12
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: {duration: 1200, easing: 'easeOutElastic'},
-        scales: {y: {beginAtZero: true}}
+    // --- Orders chart placeholder (kept as-is but safe-guarded) ---
+    try {
+      const ctxOrders = document.getElementById('ordersChart');
+      if (ctxOrders) {
+        new Chart(ctxOrders, {
+          type: 'bar',
+          data: {
+            labels: ['Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр'],
+            datasets: [{
+              label: 'Заказ саны',
+              data: [5, 9, 7, 14, 10],
+              borderWidth: 1,
+              backgroundColor: 'rgba(59, 130, 246, 0.7)',
+              borderColor: 'rgba(59, 130, 246, 1)',
+              borderRadius: 12
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {duration: 1200, easing: 'easeOutElastic'},
+            scales: {y: {beginAtZero: true}}
+          }
+        });
       }
-    });
-  </script>
+    } catch(e){ console.warn(e) }
 
+    // -------------------------------------------
+    //  LOGIN: credentials stored in code (you provided)
+    // -------------------------------------------
+    const USERS = [
+      { login: 'nurs', password: 'nurs2005', display: 'Nursultan' },
+      { login: 'karko', password: 'karko2007', display: 'Karakat' },
+      { login: 'janara', password: 'janara2003', display: 'Janar' },
+      { login: 'jadyra', password: 'jadyra2005', display: 'Jadyra' },
+      { login: 'adik', password: 'adik2008', display: 'Adilet' },
+      { login: 'kunara', password: 'kunara2005', display: 'Kunarai' },
+      { login: 'sandu', password: 'sandu2005', display: 'Sandugash' }
+    ];
 
+    let currentUser = null;
 
+    // hook elements
+    const loginOverlay = document.getElementById('loginOverlay');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginInput = document.getElementById('loginInput');
+    const passwordInput = document.getElementById('passwordInput');
 
+    function doLogin() {
+      const L = (loginInput.value || '').trim();
+      const P = (passwordInput.value || '').trim();
 
-<!-- калькулятор -->
- <script>
-    // пароль (анықталды клиент жақта, қажет болса серверде сақтау керек)
-    const CALC_PASS = 'nurs2005';
+      const found = USERS.find(u => u.login === L && u.password === P);
+      if (found) {
+        currentUser = found;
+        // hide login overlay and show main content; default to Account page
+        loginOverlay.style.display = 'none';
+        showPage('accountPage');
+        populateAccount(found);
+      } else {
+        alert('Логин немесе пароль қате. Бет қайта жүктеледі.');
+        // reload as requested
+        location.reload();
+      }
+    }
 
-    // constants
+    loginBtn.addEventListener('click', doLogin);
+    // allow Enter in either field
+    [loginInput, passwordInput].forEach(el => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); }));
+
+    function populateAccount(user) {
+      document.getElementById('accountName').innerText = user.display || user.login;
+      document.getElementById('accountEmail').innerText = user.login + '@larossa.local';
+      // avatar placeholder (you can replace with actual images later)
+      const avatar = document.querySelector('#accountContent > .h-12');
+      if (avatar) {
+        avatar.style.background = 'linear-gradient(135deg,var(--accent1),var(--accent2))';
+        avatar.innerText = (user.display || user.login).slice(0,2).toUpperCase();
+        avatar.style.color = '#fff';
+        avatar.style.display = 'flex';
+        avatar.style.alignItems = 'center';
+        avatar.style.justifyContent = 'center';
+        avatar.style.fontWeight = '700';
+      }
+    }
+
+    // -------------------------------------------
+    //  CALCULATOR: existing logic kept, but old single CALC_PASS check is commented out
+    //  (you asked to put the 'nurs2005' calculator-password into comments so it can be re-enabled later)
+    // -------------------------------------------
+
+    /* OLD (commented out) calculator password constant:
+    // const CALC_PASS = 'nurs2005';
+    */
+
+    // constants (calculator)
     const base = {cs:1500, ks:1900, ps:1900, ms:2000, ds:4200};
     const jm=107, kr=114, pv=5;
     const jrBase=362, otBase=1322, elBase=1110, jzBase=2556;
 
+    /* OLD tryPassword function for calculator (commented out body so it's currently disabled)
     function tryPassword(){
       const v = document.getElementById('pwInput').value.trim();
       if(v === CALC_PASS){
@@ -393,6 +455,9 @@
         alert('Қате пароль — қайта енгізіңіз.');
       }
     }
+    */
+
+    // If you want to re-enable calculator overlay/check later, uncomment the above lines and the CALC_PASS constant.
 
     function resetForm(){
       ['a','b','c','d','e','f','j','g','h'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='0'});
@@ -402,14 +467,14 @@
     function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
 
     // charts
-    const tctx = document.getElementById('totalChart').getContext('2d');
-    const mctx = document.getElementById('mlChart').getContext('2d');
+    const tctx = (document.getElementById('totalChart') && document.getElementById('totalChart').getContext) ? document.getElementById('totalChart').getContext('2d') : null;
+    const mctx = (document.getElementById('mlChart') && document.getElementById('mlChart').getContext) ? document.getElementById('mlChart').getContext('2d') : null;
 
-    const totalChart = new Chart(tctx, {
+    const totalChart = tctx ? new Chart(tctx, {
       type:'doughnut', data:{labels:['a(cs)','b(ks)','c(ps)','d(ms)','e(ds)','Хош иістер'],datasets:[{data:[0,0,0,0,0,0],backgroundColor:['#6C63FF','#00C2FF','#FF7A90','#A78BFA','#7DD3FC','#FFD166']}]}, options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
-    });
+    }) : null;
 
-    const mlChart = new Chart(mctx, {type:'bar',data:{labels:['Kirke','Jo Malone','Parfum water'],datasets:[{label:'ml',data:[0,0,0]}]}, options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+    const mlChart = mctx ? new Chart(mctx, {type:'bar',data:{labels:['Kirke','Jo Malone','Parfum water'],datasets:[{label:'ml',data:[0,0,0]}]}, options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}}) : null;
 
     function calculate(){
       const a = parseInt(document.getElementById('a').value) || 0;
@@ -473,22 +538,33 @@
       const parf = jrpva + otpva + elpva + jzpva; // from *_pva values
 
       // update UI
-      document.getElementById('total').innerText = fmt(total) + ' 〒';
-      document.getElementById('shortSummary').innerText = fmt(kirke) + ' ml / ' + fmt(jmalone) + ' ml / ' + fmt(parf) + ' ml';
+      const totalEl = document.getElementById('total');
+      const shortEl = document.getElementById('shortSummary');
+      if (totalEl) totalEl.innerText = fmt(total) + ' 〒';
+      if (shortEl) shortEl.innerText = fmt(kirke) + ' ml / ' + fmt(jmalone) + ' ml / ' + fmt(parf) + ' ml';
 
-      totalChart.data.datasets[0].data = [csTotal, ksTotal, psTotal, msTotal, dsTotal, jrob + otob + elob + jzob];
-      totalChart.update();
+      if (totalChart) {
+        totalChart.data.datasets[0].data = [csTotal, ksTotal, psTotal, msTotal, dsTotal, jrob + otob + elob + jzob];
+        totalChart.update();
+      }
 
-      mlChart.data.datasets[0].data = [kirke, jmalone, parf];
-      mlChart.update();
+      if (mlChart) {
+        mlChart.data.datasets[0].data = [kirke, jmalone, parf];
+        mlChart.update();
+      }
 
       // small visual cue
-      document.getElementById('results').classList.add('pulse');
-      setTimeout(()=>document.getElementById('results').classList.remove('pulse'),300);
+      const resultsEl = document.getElementById('results');
+      if (resultsEl) {
+        resultsEl.classList.add('pulse');
+        setTimeout(()=>resultsEl.classList.remove('pulse'),300);
+      }
     }
 
-    // allow pressing Enter on password
-    document.getElementById('pwInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') tryPassword(); });
+    // allow pressing Enter on calculator password input (left as-is)
+    const pwInputEl = document.getElementById('pwInput');
+    if (pwInputEl) pwInputEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter') tryPassword(); });
+
   </script>
 </body>
 </html>
